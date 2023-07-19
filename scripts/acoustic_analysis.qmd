@@ -103,7 +103,7 @@ knitr::opts_chunk$set(
 # formatR is used for soft-wrapping code
 
 # install/ load packages
-sketchy::load_packages(packages = c("knitr", "formatR", "viridis", "warbleR", github = "maRce10/PhenotypeSpace", "ggplot2"))
+sketchy::load_packages(packages = c("knitr", "formatR", "viridis", "warbleR", github = "maRce10/PhenotypeSpace", "ggplot2", "randomForest", "mlbench", "caret"))
 
 source("~/Dropbox/Projects/geographic_call_variation_yellow-naped_amazon/scripts/MRM2.R")
 
@@ -361,8 +361,77 @@ ggplot(data = interpol_mantel_df, mapping = aes(x = combined_dists,
     alpha = 0.5)[7], size = 2) + xlim(c(0, 4)) + ylim(c(-0.025,
     0.2)) + geom_point(size = 3, color = "transparent") + theme_classic(base_size = 20) +
     labs(x = "Pairwise geographic distance (Degrees)", y = "Correlation coefficient")
+
 ```
 
+
+## Dialect discrimination with Random Forest
+
+- Data split in training and testing subsets (75% and 25% respectively)
+- Accuracy measured on test subset
+
+```{r, eval = FALSE, fig.width=10}
+
+xc_dist <- 1 - sub_xcorr
+xc_dist[which(is.infinite(xc_dist))] <- mean(xc_dist[-which(is.infinite(xc_dist))], na.rm = TRUE)
+
+xcorr_mds <- cmdscale(d = as.dist(xc_dist), k = 10)
+
+xcorr_mds <- data.frame(sound.files = rownames(xcorr_mds), xcorr_mds)
+xcorr_mds$location <- sapply(xcorr_mds$sound.files, function(x) sub_dat$Location.for.cluster[sub_dat$new_name == x])
+
+xcorr_mds$location <- as.factor(make.names(xcorr_mds$location,
+    unique = FALSE, allow_ = TRUE))
+
+
+# Create data subsets
+partition <- createDataPartition(y = xcorr_mds$location,
+    times = 1, p = 0.75, list = FALSE)
+
+trainset <- xcorr_mds[partition, -c(1, 2)]
+testset <- xcorr_mds[-partition, -c(1, 2)]
+
+trcontrol <- trainControl(method = "repeatedcv", number = 20, savePredictions = TRUE,
+    classProbs = TRUE, returnResamp = "all", repeats = 30)
+
+pred_model <- train(location ~ ., data = trainset, method = "rf",
+    trControl = trcontrol, metric = "Accuracy", preProcess = "BoxCox")
+
+# save confusion matrix
+conf_mat <- confusionMatrix(predict(pred_model, testset), testset$location)
+
+conf_df <- as.data.frame(conf_mat$table)
+
+conf_df$total <- sapply(conf_df$Reference, function(x) sum(testset$location ==
+    x))
+
+conf_df$proportion <- conf_df$Freq/conf_df$total
+
+saveRDS(list(pred_model_bb = pred_model, conf_mat_bb = conf_mat, confusion_df_bb = conf_df,
+    testset_bb = testset), "./data/processed/random_forest_model_results.RDS")
+
+
+```
+
+```{r}
+
+rf_model_results <- readRDS("./data/processed/random_forest_model_results.RDS")
+
+# print confusion matrix results
+rf_model_results$conf_mat_bb$overall
+
+confusion_df <- rf_model_results$confusion_df_bb
+# confusion_df$Prediction <- gsub(".model|P.tricarunculatus.", "", confusion_df$Prediction)
+# confusion_df$Reference <- gsub(".model|P.tricarunculatus.", "", confusion_df$Reference)
+
+ggplot(confusion_df, aes(x = Reference, y = Prediction, fill = proportion)) +
+    geom_tile() + theme_bw() + coord_equal() + scale_fill_distiller(palette = "Greens",
+    direction = 1) + geom_text(aes(label = round(proportion, 2)),
+    color = "black", size = 3) + theme_classic() + theme(axis.text.x = element_text(color = "black",
+    size = 11, angle = 30, vjust = 0.8, hjust = 0.8))
+
+
+```
 
 <div class="alert alert-success">
 
@@ -371,6 +440,7 @@ ggplot(data = interpol_mantel_df, mapping = aes(x = combined_dists,
 - Acoustic similarity is higher between calls from the same location
 - Acoustic similarity decreases with distances
 - Acoustic similarity decreases sharply after 2 degrees of distance (?)
+- Calls can be discriminated based on their locality with good precision (0.72)
 
 </div>
 
