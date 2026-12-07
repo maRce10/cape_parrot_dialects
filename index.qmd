@@ -1,0 +1,29 @@
+---
+title: "Cape parrot vocal dialects"
+subtitle: "Analysis report"
+author: "Marcelo Araya-Salas"
+toc: false
+---
+
+This site contains the acoustic and statistical analysis behind *Do African parrots have dialects? Exploring vocal variation across South Africa's endemic Cape Parrot*. Cape parrots (*Poicephalus robustus*) are an endemic, vulnerable South African parrot restricted to four geographically separated subpopulations (regions) across three provinces. We asked whether their contact calls show geographic variation, and if so, whether that variation is better explained by region, by locality within region, or by geographic distance.
+
+The final dataset comprised 3,959 contact calls from 108 recordings at 13 localities, measured by spectrographic cross-correlation (acoustic dissimilarity between recordings) and by three acoustic features (duration, peak frequency, spectral entropy).
+
+## Analysis reports
+
+- **[Statistical analysis](scripts/acoustic_analysis_v04.qmd)**: Bayesian mixed-effects models comparing region, locality and geographic distance as predictors of acoustic dissimilarity, diagnostics for the collinearity between region and distance, and a regional comparison of call duration, peak frequency and spectral entropy
+
+::: {.alert .alert-info}
+## Main results {.unnumbered}
+
+- **Region predicts acoustic dissimilarity, but through its interaction with geographic distance, not as a flat regional effect.** Calls were similar within a region regardless of how far apart the recordings were taken, but became steadily more dissimilar with distance between regions.
+- **Locality adds nothing once region is accounted for.** Region alone outperformed locality alone by a wide margin, and locality was not credible once region was in the model.
+- **Region and distance could not be fully separated statistically.** Because regions are spatially clustered, same-region and different-region pairs occupy almost non-overlapping ranges of geographic distance (r = -0.90 between the two predictors). This was checked directly with variance inflation factors, posterior correlations between coefficients, and models fit separately on same-region and different-region pairs - all pointing the same way.
+- **Regions also differ in call structure**, but each on a different acoustic feature: one region has the longest calls, another the most tonal (lowest spectral entropy) calls, and two regions differ in peak frequency. No single region stands out across all three features.
+
+These patterns are consistent with regional dialects in the broad sense, though sharp boundaries between regions cannot be distinguished from a distance threshold with the current sampling.
+:::
+
+## Reproducibility
+
+The analysis code is available in the [GitHub repository](https://github.com/maRce10/cape_parrot_dialects). Code results are cached in `_freeze/`, so the website can be rebuilt without rerunning the Bayesian models.

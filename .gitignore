@@ -3,3 +3,9 @@
 .RData
 .Ruserdata
 data/processed/cross_correlation_matrix.RDS
+
+# rendered website (built and deployed by .github/workflows/publish.yml)
+/_site/
+/.quarto/
+
+**/*.quarto_ipynb

@@ -1,0 +1,32 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - scripts/acoustic_analysis_v04.qmd
+
+execute:
+  freeze: auto
+
+website:
+  title: "Cape parrot vocal dialects"
+  site-url: https://marce10.github.io/cape_parrot_dialects/
+  repo-url: https://github.com/maRce10/cape_parrot_dialects
+  page-navigation: true
+  navbar:
+    background: "#ffffff"
+    foreground: "#408AB4"
+    left:
+      - href: index.qmd
+        text: Home
+      - href: scripts/acoustic_analysis_v04.qmd
+        text: Statistical analysis
+    right:
+      - icon: github
+        href: https://github.com/maRce10/cape_parrot_dialects
+        aria-label: GitHub repository
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
